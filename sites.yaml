@@ -1,0 +1,8 @@
+sites:
+  - name: "Kitab Yurdu"
+    url: "https://www.kitabyurdu.org/kitablar"
+    prefix: "https://www.kitabyurdu.org"
+
+  - name: "Edebiyyat AZ"
+    url: "https://edebiyyat.az/kitab-yukle/"
+    prefix: "https://edebiyyat.az"

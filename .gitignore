@@ -1,0 +1,4 @@
+collected/
+downloads/
+*.exe
+.env

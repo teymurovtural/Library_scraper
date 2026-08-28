@@ -1,0 +1,99 @@
+version: '3'
+
+tasks:
+
+  # ── DB ──────────────────────────────────────────────────────────
+  db:
+    desc: "DB qaldır"
+    cmds:
+      - docker compose up -d
+
+  db:reset:
+    desc: "DB sıfırla"
+    cmds:
+      - docker compose down -v
+      - docker compose up -d
+      - ping -n 4 127.0.0.1 > nul
+
+  stats:
+    desc: "DB statistikası"
+    cmds:
+      - docker exec library_scraper_db psql -U scraper -d library_scraper -c "SELECT s.name, b.category, b.status, COUNT(*) FROM book_urls b JOIN sites s ON s.id=b.site_id GROUP BY s.name, b.category, b.status ORDER BY s.name, b.category, b.status;"
+
+  # ── COLLECT ─────────────────────────────────────────────────────
+  # task col CAT=biologiya
+  # task col CAT=biologiya SITE="Kitab Yurdu"
+  # task col CAT=kitab-yukle SITE="Edebiyyat AZ"
+  col:
+    desc: "Kateqoriya yığ. CAT=biologiya [SITE='Kitab Yurdu']"
+    cmds:
+      - go run ./cmd/collect -site "{{.SITE}}" -category "{{.CAT}}" -log {{.LOG}}
+    vars:
+      SITE: '{{default "Kitab Yurdu" .SITE}}'
+      LOG: '{{default "info" .LOG}}'
+
+  # task col:all
+  # task col:all SITE="Edebiyyat AZ"
+  col:all:
+    desc: "Bütün kateqoriyaları yığ. [SITE='Kitab Yurdu']"
+    cmds:
+      - go run ./cmd/collect -site "{{.SITE}}" -log {{.LOG}}
+    vars:
+      SITE: '{{default "Kitab Yurdu" .SITE}}'
+      LOG: '{{default "info" .LOG}}'
+
+  # task col:v CAT=biologiya
+  col:v:
+    desc: "Kateqoriya yığ, browser görünür. CAT=biologiya [SITE='Kitab Yurdu']"
+    cmds:
+      - go run ./cmd/collect -site "{{.SITE}}" -headless=false -category "{{.CAT}}" -log debug
+    vars:
+      SITE: '{{default "Kitab Yurdu" .SITE}}'
+      CAT: '{{default "" .CAT}}'
+
+  # ── DOWNLOAD ────────────────────────────────────────────────────
+  # task dl CAT=biologiya
+  # task dl CAT=biologiya SITE="Kitab Yurdu"
+  dl:
+    desc: "Kateqoriya yüklə. CAT=biologiya [SITE='Kitab Yurdu']"
+    cmds:
+      - go run ./cmd/download -site "{{.SITE}}" -category "{{.CAT}}" -log {{.LOG}}
+    vars:
+      SITE: '{{default "Kitab Yurdu" .SITE}}'
+      LOG: '{{default "info" .LOG}}'
+
+  # task dl:v CAT=biologiya
+  dl:v:
+    desc: "Kateqoriya yüklə, browser görünür. CAT=biologiya [SITE='Kitab Yurdu']"
+    cmds:
+      - go run ./cmd/download -site "{{.SITE}}" -headless=false -category "{{.CAT}}" -log debug
+    vars:
+      SITE: '{{default "Kitab Yurdu" .SITE}}'
+      CAT: '{{default "" .CAT}}'
+
+  # task dl:menu
+  dl:menu:
+    desc: "Kateqoriya menyudan seç. [SITE='Kitab Yurdu']"
+    cmds:
+      - go run ./cmd/download -site "{{.SITE}}" -log {{.LOG}}
+    vars:
+      SITE: '{{default "Kitab Yurdu" .SITE}}'
+      LOG: '{{default "info" .LOG}}'
+
+  # ── BİRLƏŞİK ────────────────────────────────────────────────────
+  # task run CAT=biologiya
+  run:
+    desc: "Yığ + yüklə. CAT=biologiya [SITE='Kitab Yurdu']"
+    cmds:
+      - task: col
+        vars: {CAT: "{{.CAT}}", SITE: "{{.SITE}}"}
+      - task: dl
+        vars: {CAT: "{{.CAT}}", SITE: "{{.SITE}}"}
+    vars:
+      SITE: '{{default "Kitab Yurdu" .SITE}}'
+
+  # ── BUILD ────────────────────────────────────────────────────────
+  build:
+    desc: "Build et"
+    cmds:
+      - go build ./...

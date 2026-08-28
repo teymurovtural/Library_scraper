@@ -1,0 +1,51 @@
+sites:
+  - prefix: "https://www.kitabyurdu.org"
+    name: "Kitab Yurdu"
+    action_timeout_ms: 90000
+
+    category_link_selector: "li.dropdown.nav3 ul.dropdown-menu li a"
+    book_link_selector: "div.short-images a.short-images-link"
+
+    pagination:
+      page_link_selector: "div.pages-numbers a"
+      max_pages: 999
+
+    download_selector: "a.btn.btn-success[href*=download]"
+
+    scroll:
+      enabled: true
+      steps: 10
+      step_delay_ms: 300
+
+    pre_hooks:
+      - type: wait_attached
+        selector: "body"
+      - type: sleep
+        millis: 500
+
+  - prefix: "https://edebiyyat.az"
+    name: "Edebiyyat AZ"
+    action_timeout_ms: 60000
+
+    category_link_selector: ""
+    book_link_selector: "a[href*='/kitab-yukle/'][href$='.html']"
+
+    pagination:
+      page_link_selector: ".pagination a, div.navigation a, a[href*='/kitab-yukle/page/']"
+      max_pages: 999
+
+    download_selector: "a.fdl-btn[href*='do=download']"
+
+    scroll:
+      enabled: true
+      steps: 8
+      step_delay_ms: 300
+
+    # Əvvəlcə ana səhifəyə get — PHPSESSID cookie al, sonra download et
+    init_url: "https://edebiyyat.az/kitab-yukle/"
+
+    pre_hooks:
+      - type: wait_attached
+        selector: "body"
+      - type: sleep
+        millis: 1000
