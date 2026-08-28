@@ -2,3 +2,6 @@ collected/
 downloads/
 *.exe
 .env
+
+# IDE
+.idea/
